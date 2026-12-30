@@ -221,7 +221,15 @@ export const useStore = create<Data & Actions>()(
         reset: () => set(initial()),
       }
     },
-    { name: 'gym-pt', version: 1 },
+    {
+      name: 'gym-pt', version: 2,
+      // Version 2 only recoloured Maya's picture, so what people entered is kept.
+      migrate: old => {
+        const { bg, fg } = initial().clients.find(c => c.id === ME)!
+        const state = old as Data
+        return { ...state, clients: state.clients.map(c => (c.id === ME ? { ...c, bg, fg } : c)) }
+      },
+    },
   ),
 )
 

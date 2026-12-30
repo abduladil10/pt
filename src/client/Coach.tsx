@@ -1,8 +1,9 @@
+import portrait from '../assets/img/hero-coach.webp'
 import { ME, TRAINER } from '../data'
 import { longDate, NOW, relativeDay, TODAY, toMinutes } from '../dates'
 import { firstName, money, plural } from '../logic'
 import { useClient, useStore } from '../store'
-import { Avatar, Back, Button, Icon, IconButton, Lines, PickSheet, Section, TabBar, Tap, TextAction, toast, TwoLines } from '../ui'
+import { Amount, Back, Button, Icon, IconButton, Lines, Photo, PickSheet, Section, TabBar, Tap, TextAction, toast, TwoLines } from '../ui'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 
@@ -17,8 +18,9 @@ export function Coach() {
 
   return (
     <main className="screen" style={{ gap: 26 }}>
-      <div className="stack center" style={{ gap: 12, paddingTop: 12 }}><Avatar who={TRAINER} size={92} /><div className="stack center" style={{ gap: 2 }}><h1 className="t1">{TRAINER.name}</h1><p className="sub c2">Your trainer</p></div></div>
-      <section className="card tint" aria-label="Next session">
+      <Photo src={portrait} />
+      <div className="stack center" style={{ paddingTop: 116 }}><div className="stack center" style={{ gap: 2 }}><h1 className="t1">{TRAINER.name}</h1><p className="sub c2">Your trainer</p></div></div>
+      <section className="card feature" aria-label="Next session">
         <div className="row" style={{ gap: 12 }}>
           <div className="stack grow" style={{ gap: 2 }}><p className="sub-b ct">Next session</p><p className="t2">{next ? `${relativeDay(next.date)} at ${next.start}` : 'Nothing booked'}</p>{next && <p className="sub ct">{next.title}, {next.place.toLowerCase()}</p>}</div>
           <Icon name="calendar_month" size={28} color="var(--on-tint)" />
@@ -51,9 +53,9 @@ export function Membership() {
   return (
     <main className="screen" style={{ gap: 26, paddingBottom: 60 }}>
       <header className="nav"><Back to="/client/coach" /><h1 className="head">Membership</h1><IconButton icon="more_horiz" label="More" onClick={() => setMenu(true)} /></header>
-      <div className="card" style={{ gap: 18 }}>
-        <div className="stack" style={{ gap: 2 }}><p className="sub c2">{pack.total}-session pack</p><p style={{ font: '700 56px/60px var(--display)', letterSpacing: '-0.02em' }}>{pack.total - pack.used} left</p></div>
-        <div className="row" style={{ gap: 6 }} aria-hidden>{Array.from({ length: pack.total }, (_, i) => <i key={i} className="grow" style={{ height: 30, borderRadius: 8, background: i < pack.used ? 'var(--control)' : 'var(--accent)' }} />)}</div>
+      <div className="card feature" style={{ gap: 18 }}>
+        <div className="stack" style={{ gap: 2 }}><p className="sub c2">{pack.total}-session pack</p><p className="num-l big"><Amount>{`${pack.total - pack.used} left`}</Amount></p></div>
+        <div className="row" style={{ gap: 6 }} aria-hidden>{Array.from({ length: pack.total }, (_, i) => <i key={i} className="grow" style={{ height: 30, borderRadius: 8, background: i < pack.used ? '#ffffff3d' : '#fff' }} />)}</div>
         <p className="sub c2">{pack.used} used. {chosen.id === 'pack-12' ? 'Renews' : `Changes to ${chosen.name.toLowerCase()}`} {longDate(pack.renews)} for {money(chosen.price)}.</p>
       </div>
       <Section title="Change package">

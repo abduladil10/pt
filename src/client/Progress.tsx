@@ -6,7 +6,7 @@ import { firstName, tidy } from '../logic'
 import { useClient, useStore } from '../store'
 import { BodyRows } from '../trainer/Profile'
 import type { CheckIn as Entry, ExerciseId, Feeling, MeasureKey } from '../types'
-import { Button, Choices, Demo, Dock, Icon, IconButton, LiftChart, Lines, Section, Stepper, TabBar, TextAction, toast, TwoLines } from '../ui'
+import { Amount, Button, Choices, Demo, Dock, Icon, IconButton, LiftChart, Lines, Section, Stepper, TabBar, TextAction, toast, TwoLines } from '../ui'
 
 export function Progress() {
   const me = useClient(ME)!
@@ -24,13 +24,13 @@ export function Progress() {
     <main className="screen" style={{ gap: 26 }}>
       <header className="nav"><h1 className="large">Progress</h1><IconButton icon="add" label="New check-in" to="/client/check-in" /></header>
       {lift && (
-        <div className="card" style={{ gap: 16 }}>
+        <div className="card feature" style={{ gap: 16 }}>
           <div className="row between" style={{ alignItems: 'flex-end' }}>
-            <div><p className="sub c2">{lift.label}</p><p style={{ font: '700 56px/60px var(--display)', letterSpacing: '-0.02em' }}>{now} kg</p></div>
+            <div><p className="sub c2">{lift.label}</p><p className="num-l big"><Amount>{`${now} kg`}</Amount></p></div>
             <span className="sub-b ct">{togo > 0 ? `${togo} kg to go` : 'Goal reached'}</span>
           </div>
           <LiftChart lift={lift} height={152} goalY={15} floorY={111} bottom={130}>
-            <g fill="#ebebf5b3" fontSize="12" fontWeight="500"><text x="0" y="148">{shortDate(lift.start)}</text><text x="0" y="32">Goal, {lift.target} kg</text><text x="326" y="148" textAnchor="end">Today</text></g>
+            <g fill="#fffffff5" fontSize="12" fontWeight="500"><text x="0" y="148">{shortDate(lift.start)}</text><text x="0" y="32">Goal, {lift.target} kg</text><text x="326" y="148" textAnchor="end">Today</text></g>
           </LiftChart>
         </div>
       )}
@@ -51,7 +51,7 @@ export function Progress() {
       {body && <Section title="Body" action={<TextAction to="/client/check-in">Add</TextAction>}><BodyRows body={body} footClass="c2" /></Section>}
       <Section title="Personal bests" action={best.length > 3 && <TextAction onClick={() => setAll(!all)}>{all ? 'Show fewer' : 'See all'}</TextAction>}>
         <div className="card">
-          <Lines items={best.slice(0, all ? undefined : 3).map(([id, b]) => <div key={id} className="row" style={{ gap: 12 }}><Demo exercise={id} size={56} radius={14} thumb /><TwoLines title={EXERCISES[id].name} detail={longDate(b.date)} /><span className="num">{b.kg} kg</span></div>)} />
+          <Lines items={best.slice(0, all ? undefined : 3).map(([id, b]) => <div key={id} className="row" style={{ gap: 12 }}><Demo exercise={id} size={56} radius={14} thumb /><TwoLines title={EXERCISES[id].name} detail={longDate(b.date)} /><span className="num"><Amount>{`${b.kg} kg`}</Amount></span></div>)} />
         </div>
       </Section>
       <TabBar role="client" />

@@ -119,11 +119,11 @@ export function PlanDayEditor() {
         <IconButton icon="more_horiz" label="Rename workout" onClick={() => setRenaming(true)} /></header>
       <div className="row" style={{ gap: 10 }}>
         {[[day.items.length, day.items.length === 1 ? 'exercise' : 'exercises'], [daySets(day), 'sets'], [dayMinutes(day), 'minutes']].map(([n, l]) => (
-          <div key={l} className="stack grow" style={{ padding: '12px 14px', borderRadius: 20, background: 'var(--elevated)' }}><span className="num">{n}</span><span className="foot c2">{l}</span></div>
+          <div key={l} className="surface stack grow" style={{ padding: '12px 14px', borderRadius: 20 }}><span className="num">{n}</span><span className="foot c2">{l}</span></div>
         ))}
       </div>
       {item && (
-        <section className="stack" style={{ background: 'var(--elevated)', borderRadius: 32, overflow: 'hidden', paddingBottom: 18, gap: 18 }}>
+        <section className="surface stack" style={{ borderRadius: 32, overflow: 'hidden', paddingBottom: 18, gap: 18 }}>
           <div style={{ background: 'var(--stage)', display: 'flex', justifyContent: 'center' }}><Demo key={item.exercise} exercise={item.exercise} size={250} /></div>
           <div style={{ padding: '0 18px' }}>
             <div className="row"><TwoLines title={EXERCISES[item.exercise].name} titleClass="t2" detail={musclesOf(item.exercise)} />

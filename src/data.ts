@@ -1,6 +1,6 @@
 import type { Client, Debt, Exercise, ExerciseId, Message, Notice, Package, Payment, Plan, PlanItem, Session } from './types'
 
-export const TRAINER = { name: 'Arjun Menon', bg: '#3a3a3c', fg: '#ffffff' }
+export const TRAINER = { name: 'Arjun Menon', bg: 'var(--control)', fg: '#ffffff' }
 /** The client whose side of the app you see when you open it as a client. */
 export const ME = 'maya'
 
@@ -99,7 +99,7 @@ const clients: Client[] = [
     needs: { text: 'Missed 2 workouts', action: 'message' }, done: 4, planned: 8, lastTrained: '2026-12-16', packageId: 'monthly', checkIns: [],
   },
   {
-    id: 'maya', name: 'Maya Nair', goal: 'Squat own bodyweight', bg: '#4a2c16', fg: '#ffc29b', done: 11, planned: 12, lastTrained: '2026-12-28',
+    id: 'maya', name: 'Maya Nair', goal: 'Squat own bodyweight', bg: '#1b4527', fg: '#b4f5c0', done: 11, planned: 12, lastTrained: '2026-12-28',
     packageId: 'pack-12', pack: { used: 7, total: 12, renews: '2027-01-14' },
     lift: {
       label: 'Heaviest back squat', target: 66.5, min: 45, start: '2026-11-02',

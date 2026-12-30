@@ -1,10 +1,12 @@
 import { useParams } from 'react-router'
-import barbell from '../assets/img/barbell-rack.webp'
+import maya from '../assets/img/hero-client-profile.webp'
+import barbell from '../assets/img/hero-barbell.webp'
+import { ME } from '../data'
 import { longDate, shortDate } from '../dates'
 import { money, plural, tidy } from '../logic'
 import { useClient, usePlanOf, useStore } from '../store'
 import type { Client } from '../types'
-import { Avatar, Back, Backdrop, callsNotReady, Icon, IconButton, LiftChart, Lines, PickSheet, Section, TabBar, Tap, TextAction, TwoLines, WeekTicks } from '../ui'
+import { Amount, Avatar, Back, callsNotReady, Icon, IconButton, LiftChart, Lines, Photo, PickSheet, Section, TabBar, Tap, TextAction, TwoLines, WeekTicks } from '../ui'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { BuildPlan } from './Home'
@@ -21,7 +23,7 @@ export function BodyRows({ body, footClass = 'c3' }: { body: NonNullable<Client[
           <div key={k} className="row" style={{ gap: 12 }}>
             <span className="grow">{k}</span>
             <span className="sub c2">{diff ? `${Math.abs(diff)} ${unit} ${diff < 0 ? 'less' : 'more'}` : 'No change'}</span>
-            <span className="num">{now.toFixed(1).replace(/\.0$/, '')} {unit}</span>
+            <span className="num"><Amount>{`${now.toFixed(1).replace(/\.0$/, '')} ${unit}`}</Amount></span>
           </div>
         )
       })} />
@@ -52,10 +54,10 @@ export function Profile() {
 
   return (
     <main className="screen" style={{ gap: 28 }}>
-      <Backdrop photo={barbell} height={440} dim={0.1} />
+      <Photo src={c.id === ME ? maya : barbell} />
       <header className="nav" style={{ position: 'relative' }}><Back to="/trainer/clients" /><IconButton icon="more_horiz" label="More" onClick={() => setMenu(true)} /></header>
       <div className="stack center" style={{ gap: 14, position: 'relative' }}>
-        <Avatar who={c} size={96} />
+        {c.id === ME ? <div className="spacer" style={{ height: 96 }} /> : <Avatar who={c} size={96} />}
         <div className="stack center" style={{ gap: 4 }}><h1 className="large">{c.name}</h1><p className="c2">Goal: {c.goal.toLowerCase()}</p></div>
         <div className="row" style={{ gap: 8, width: '100%' }}>
           {actions.map(([label, icon, tap]) => (
@@ -67,9 +69,9 @@ export function Profile() {
       </div>
 
       {lift && <Section title="Goal">
-        <div className="card" style={{ gap: 16 }}>
+        <div className="card feature" style={{ gap: 16 }}>
           <div className="row between" style={{ alignItems: 'flex-end' }}>
-            <div><p className="sub c2">{lift.label}</p><p className="num-l">{lift.history.at(-1)!.kg} kg</p></div>
+            <div><p className="sub c2">{lift.label}</p><p className="num-l"><Amount>{`${lift.history.at(-1)!.kg} kg`}</Amount></p></div>
             <span className="sub-b ct">{togo! > 0 ? `${togo} kg to go` : 'Goal reached'}</span>
           </div>
           <LiftChart lift={lift} height={132} goalY={22} floorY={110} bottom={130} />

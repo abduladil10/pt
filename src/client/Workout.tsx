@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
-import chalk from '../assets/img/chalk-grip.webp'
+import chalk from '../assets/img/hero-done.webp'
+import breathe from '../assets/img/hero-rest.webp'
 import { NotFound } from '../App'
 import { EXERCISES, musclesOf, TRAINER } from '../data'
 import { clock, TODAY, weekDates } from '../dates'
@@ -8,7 +9,7 @@ import { firstName, plural } from '../logic'
 import { usePlanOf, useStore } from '../store'
 import { ME } from '../data'
 import type { Effort, ExerciseId, Role } from '../types'
-import { Back, Backdrop, Button, Choices, Demo, Dock, Icon, IconButton, PickSheet, toast } from '../ui'
+import { Amount, Back, Button, Choices, Demo, Dock, Icon, IconButton, Photo, PickSheet, Stage, toast } from '../ui'
 
 const coach = firstName(TRAINER.name)
 
@@ -49,7 +50,7 @@ export function WorkoutSet() {
 
   return (
     <main className="screen" style={{ gap: 18 }}>
-      <Backdrop height={470}><Demo key={item.exercise} exercise={item.exercise} size={tall ? 326 : 370} top={tall ? 134 : 100} /></Backdrop>
+      <Stage height={470}><Demo key={item.exercise} exercise={item.exercise} size={tall ? 326 : 370} top={tall ? 134 : 100} /></Stage>
       <header className="nav" style={{ position: 'relative' }}><IconButton icon="close" label="Leave workout" to="/client" />
         <div className="center"><p className="head">{workout.exercise + 1} of {day.items.length}</p><p className="foot c2">{clock(Math.max(0, now - workout.startedAt) / 1000)}</p></div>
         <IconButton icon="timer" label="Start the rest timer" onClick={() => { startRest(); navigate('/client/workout/rest', { replace: true }) }} /></header>
@@ -66,7 +67,7 @@ export function WorkoutSet() {
             <li key={i}>
               <button type="button" className={`set ${state}`} disabled={state !== 'now'} onClick={finish} style={{ opacity: 1 }} aria-label={`Set ${i + 1}, ${item.weight === null ? '' : item.weight + ' kg, '}${plural(item.reps, 'rep')}${state === 'done' ? ', done' : state === 'now' ? ', finish it' : ''}`}>
                 <span className={`sub-b grow ${state === 'done' ? 'c2' : ''}`}>Set {i + 1}</span>
-                {item.weight !== null && <span className={`num ${state === 'done' ? 'c2' : ''}`}>{item.weight} kg</span>}
+                {item.weight !== null && <span className={`num ${state === 'done' ? 'c2' : ''}`}><Amount>{`${item.weight} kg`}</Amount></span>}
                 <span className={`num ${state === 'done' ? 'c2' : ''}`} style={{ minWidth: 92, textAlign: 'right' }}>{item.reps} reps</span>
                 <span className="tick">{state === 'done' && <Icon name="check" size={20} />}</span>
               </button>
@@ -101,15 +102,18 @@ export function Rest() {
 
   return (
     <main className="screen" style={{ gap: 28 }}>
+      <Photo src={breathe} y={56} />
       <header className="nav"><IconButton icon="close" label="Leave workout" to="/client" /><div className="center"><h1 className="head">Rest</h1><p className="foot c2">{before}</p></div>
         <IconButton icon="more_horiz" label="More" onClick={() => setMenu(true)} /></header>
       <Progress at={workout.exercise} total={day.items.length} />
       <div style={{ position: 'relative', height: 330, display: 'grid', placeItems: 'center' }}>
         <svg width="310" height="310" viewBox="0 0 310 310" aria-hidden style={{ position: 'absolute' }}>
-          <circle cx="155" cy="155" r={R} fill="none" stroke="#1c1c1e" strokeWidth="15.5" />
-          <circle cx="155" cy="155" r={R} fill="none" stroke="#ff8a3d" strokeWidth="15.5" strokeLinecap="round" pathLength="100" strokeDasharray={`${Math.min(100, Math.max(0, (rest.endsAt - now) / rest.total / 10))} 200`} transform="rotate(-90 155 155)" />
+          {/* The arc is drawn from the top by turning it, so its gradient is turned back. */}
+          <defs><linearGradient id="ring" gradientUnits="userSpaceOnUse" x1="310" y1="0" x2="0" y2="310"><stop stopColor="#8cf29a" /><stop offset=".5" stopColor="#62e07a" /><stop offset="1" stopColor="#3dc45a" /></linearGradient></defs>
+          <circle cx="155" cy="155" r={R} fill="none" stroke="var(--elevated)" strokeWidth="15.5" />
+          <circle cx="155" cy="155" r={R} fill="none" stroke="url(#ring)" strokeWidth="15.5" strokeLinecap="round" pathLength="100" strokeDasharray={`${Math.min(100, Math.max(0, (rest.endsAt - now) / rest.total / 10))} 200`} transform="rotate(-90 155 155)" />
         </svg>
-        <div className="center" style={{ position: 'relative' }}><p role="timer" style={{ font: '700 84px/92px var(--display)', letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums' }}>{clock(left)}</p><p className="c2">of {clock(rest.total)}</p></div>
+        <div className="center" style={{ position: 'relative' }}><p role="timer" style={{ font: '300 84px/88px var(--display)', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>{clock(left)}</p><p className="c2">of {clock(rest.total)}</p></div>
       </div>
       <div className="row" style={{ gap: 12 }}><Button kind="neutral" onClick={() => changeRest(-15)}>− 15 s</Button><Button kind="neutral" onClick={() => changeRest(15)}>+ 15 s</Button></div>
       <div className="card row" style={{ flexDirection: 'row' }}>
@@ -136,7 +140,7 @@ export function HowTo({ role }: { role: Role }) {
 
   return (
     <main className="screen" style={{ gap: 20, paddingBottom: inWorkout ? 130 : 60 }}>
-      <Backdrop height={440}><Demo exercise={e.id} size={360} top={76} thumb paused={paused} /></Backdrop>
+      <Stage height={440}><Demo exercise={e.id} size={360} top={76} thumb paused={paused} /></Stage>
       <header className="nav" style={{ position: 'relative' }}><Back to={'/' + role} /><IconButton icon={paused ? 'play_arrow' : 'pause'} label={paused ? 'Play demo' : 'Pause demo'} onClick={() => setPaused(!paused)} /></header>
       <div className="spacer" style={{ height: 308 }} />
       <div className="section" style={{ position: 'relative' }}><h1 className="large">{e.name}</h1>
@@ -144,7 +148,7 @@ export function HowTo({ role }: { role: Role }) {
       <section className="section"><h2 className="t2">How to do it</h2>
         <ol className="card" style={{ gap: 16 }}>{e.steps.map((s, i) => <li key={s} className="row" style={{ gap: 14, alignItems: 'flex-start' }}><span className="num ca" aria-hidden style={{ width: 16, lineHeight: '24px' }}>{i + 1}</span><span className="grow">{s}</span></li>)}</ol>
       </section>
-      {note && <div className="card tint" style={{ padding: '16px 18px', gap: 2 }}><p className="foot-b ct">Note from {coach}</p><p>{note}</p></div>}
+      {note && <div className="card quiet" style={{ padding: '16px 18px', gap: 2 }}><p className="foot-b ct">Note from {coach}</p><p>{note}</p></div>}
       {inWorkout && <Dock><Button onClick={() => navigate(active.workout.rest ? '/client/workout/rest' : '/client/workout', { replace: true })}>{active.workout.rest ? 'Back to rest' : `Back to set ${active.workout.setsDone + 1}`}</Button></Dock>}
     </main>
   )
@@ -162,14 +166,14 @@ export function Done() {
 
   return (
     <main className="screen" style={{ gap: 22 }}>
-      <Backdrop photo={chalk} height={420} dim={0.05} />
+      <Photo src={chalk} />
       <header className="nav" style={{ position: 'relative', justifyContent: 'flex-end' }}><IconButton icon="close" label="Close" to="/client" /></header>
       <div className="spacer" style={{ height: 150 }} />
       <div className="stack" style={{ gap: 4, position: 'relative' }}><h1 className="large">{finished.name} done</h1><p className="c2">{plural(finished.minutes, 'minute')}, {plural(finished.sets, 'set')}, {count} of {plan?.days.length ?? count} workouts this week</p></div>
       {best && (
-        <div className="card tint" style={{ flexDirection: 'row', alignItems: 'center', gap: 16, position: 'relative' }}>
+        <div className="card feature" style={{ flexDirection: 'row', alignItems: 'center', gap: 16, position: 'relative' }}>
           <Demo exercise={best.exercise} size={84} radius={20} />
-          <div><p className="sub-b ct">Heaviest {EXERCISES[best.exercise].name.toLowerCase()} yet</p><p className="num-l">{best.kg} kg</p><p className="sub ct">{best.gain} kg more than {best.exercise === 'squat' ? 'last week' : 'before'}</p></div>
+          <div><p className="sub-b ct">Heaviest {EXERCISES[best.exercise].name.toLowerCase()} yet</p><p className="num-l"><Amount>{`${best.kg} kg`}</Amount></p><p className="sub ct">{best.gain} kg more than {best.exercise === 'squat' ? 'last week' : 'before'}</p></div>
         </div>
       )}
       {!finished.sent && (

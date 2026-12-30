@@ -1,11 +1,11 @@
 import { useNavigate, useParams } from 'react-router'
-import bench from '../assets/img/dumbbells-bench.webp'
+import runner from '../assets/img/hero-client-today.webp'
 import { EXERCISES, ME, TRAINER } from '../data'
 import { addDays, longDate, TODAY, weekday, WEEKDAYS, weekRange, weekStart } from '../dates'
 import { comingUp, currentDay, dayMinutes, dayState, firstName, plural, sortDays } from '../logic'
-import { useClient, usePlanOf, useStore } from '../store'
+import { usePlanOf, useStore } from '../store'
 import type { Plan, PlanDay } from '../types'
-import { Avatar, Back, Backdrop, Button, Demos, ExerciseRow, Icon, Lines, Section, TabBar, Tap, TwoLines, WeekTicks } from '../ui'
+import { Avatar, Back, Button, Demos, ExerciseRow, Icon, Lines, Photo, RoleSwitch, Section, TabBar, Tap, TwoLines, WeekTicks } from '../ui'
 import { useActive } from './Workout'
 
 function StartButton({ plan, day }: { plan: Plan; day: PlanDay }) {
@@ -21,7 +21,6 @@ function StartButton({ plan, day }: { plan: Plan; day: PlanDay }) {
 /** Today's workout, or the training day in the address. */
 export function Today() {
   const { dayId } = useParams()
-  const me = useClient(ME)!
   const plan = usePlanOf(ME)
   const { trained, dayMinutesDone } = useStore()
   const active = useActive()
@@ -33,14 +32,14 @@ export function Today() {
 
   return (
     <main className="screen">
-      <Backdrop photo={bench} height={560} crop={{ position: 'absolute', width: `${100 / 0.46}%`, height: `${100 / 0.96}%`, left: `${-42 / 0.46}%`, top: `${-2 / 0.96}%`, maxWidth: 'none' }} />
-      <header className="nav" style={{ position: 'relative' }}>{dayId ? <Back to="/client/plan" /> : <p className="sub-b c2">{weekday(TODAY)} {longDate(TODAY)}</p>}<Tap to="/" label="Switch between trainer and client"><Avatar who={me} /></Tap></header>
+      <Photo src={runner} />
+      <header className="nav" style={{ position: 'relative' }}>{dayId ? <Back to="/client/plan" /> : <p className="sub-b on-photo">{weekday(TODAY)} {longDate(TODAY)}</p>}<RoleSwitch role="client" /></header>
       <div className="spacer" style={{ height: 190 }} />
       {plan && day ? (
         <>
           <div className="stack" style={{ gap: 18, position: 'relative' }}>
             <div className="stack" style={{ gap: 4 }}>
-              <p className="sub-b ct">{plan.name}, week {plan.week} of {plan.loads.length}</p><h1 className="xl" style={{ fontSize: 60, lineHeight: '62px' }}>{day.name}</h1>
+              <p className="sub-b ct">{plan.name}, week {plan.week} of {plan.loads.length}</p><h1 className="xl">{day.name}</h1>
               <p className="c2">{state === 'done' ? `Done${took ? `, ${plural(took, 'minute')}` : ''}` : `${plural(day.items.length, 'exercise')}, about ${dayMinutes(day)} minutes${state === 'next' ? `, on ${WEEKDAYS[day.weekday]}` : ''}`}</p>
             </div>
             <StartButton plan={plan} day={day} />
@@ -81,7 +80,7 @@ export function MyPlan() {
           const about = `about ${dayMinutes(d)} minutes`
           const detail = !d.items.length ? 'No exercises yet' : state === 'done' ? `Done${took ? `, ${plural(took, 'minute')}` : ''}` : state === 'today' ? `Today, ${about}` : state === 'missed' ? `Missed, ${about}` : about[0].toUpperCase() + about.slice(1)
           return (
-            <div key={d.id} className={`card ${today ? 'tint' : ''}`}>
+            <div key={d.id} className={`card ${today ? 'feature' : ''}`}>
               <Tap to={`/client/plan/${d.id}`} disabled={!d.items.length} className="row" style={{ gap: 14 }}>
                 <span className={`num ${today ? 'ct' : state === 'done' ? 'c2' : 'ca'}`} style={{ width: 52 }}>{WEEKDAYS[d.weekday].slice(0, 3)}</span>
                 <TwoLines title={d.name} detail={detail} detailClass={`sub ${today ? 'ct' : 'c2'}`} />

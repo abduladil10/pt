@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { create } from 'zustand'
-import { EXERCISES, musclesOf } from './data'
+import { EXERCISES, ME, musclesOf, TRAINER } from './data'
 import { addDays, dayNumber, longDate, TODAY, weekday, weekDates } from './dates'
 import { initials } from './logic'
 import { useStore } from './store'
-import type { Client, ExerciseId, Lift, PlanItem } from './types'
+import type { Client, ExerciseId, Lift, PlanItem, Role } from './types'
 import curl from './assets/img/curl.webp'
 import lunge from './assets/img/lunge.webp'
 import push from './assets/img/push-up.webp'
@@ -38,7 +38,7 @@ export function Back({ to, icon = 'chevron_left', label = 'Back' }: { to: string
 }
 
 export const Avatar = ({ who, size = 44 }: { who: Pick<Client, 'name' | 'bg' | 'fg'>; size?: number }) => (
-  <span className="avatar" aria-hidden style={{ width: size, height: size, background: who.bg, color: who.fg, ...(size > 80 && { font: '700 34px/41px var(--display)' }) }}>{initials(who.name)}</span>
+  <span className="avatar" aria-hidden style={{ width: size, height: size, background: who.bg, color: who.fg, ...(size > 80 && { font: '500 34px/41px var(--display)' }) }}>{initials(who.name)}</span>
 )
 
 export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
@@ -58,9 +58,15 @@ export const TwoLines = ({ title, detail, titleClass = 'head', detailClass = 'su
   <span className="stack grow" style={{ gap: 2 }}><span className={titleClass}>{title}</span>{detail && <span className={detailClass}>{detail}</span>}</span>
 )
 
-/** `crop` places a photo exactly as the design does, instead of centring it. */
-export function Backdrop({ photo, height, dim = 0, crop, children }: { photo?: string; height: number; dim?: number; crop?: CSSProperties; children?: ReactNode }) {
-  return <div className={`backdrop ${photo ? '' : 'stage'}`} style={{ height, '--dim': dim } as CSSProperties}>{photo && <img className="photo" src={photo} alt="" style={crop} />}{children}</div>
+/** A photo behind the top of a screen, `y` below its top edge. */
+export const Photo = ({ src, y = 0 }: { src: string; y?: number }) => <div className="backdrop" style={{ '--y': y + 'px' } as CSSProperties}><img src={src} alt="" /></div>
+/** The dark stage an exercise is shown on. */
+export const Stage = ({ height, children }: { height: number; children: ReactNode }) => <div className="backdrop stage" style={{ height }}>{children}</div>
+
+/** A number with its unit set quieter: "60 kg". */
+export function Amount({ children }: { children: string }) {
+  const [, n, unit] = children.match(/^(\S+)( \S+)$/) ?? [null, children]
+  return <>{n}{unit && <span className="unit">{unit}</span>}</>
 }
 
 /* ---- Exercise demo ---- */
@@ -112,7 +118,7 @@ export function Stepper({ label, value, onStep, wide }: { label: string; value: 
       <span>{label}</span>
       <div className={`stepper ${wide ? 'wide' : ''}`} role="group" aria-label={label}>
         <button type="button" aria-label={`Less ${label.toLowerCase()}`} onClick={() => onStep(-1)}><Icon name="remove" size={22} /></button>
-        <output className="num">{value}</output>
+        <output className="num"><Amount>{value}</Amount></output>
         <button type="button" aria-label={`More ${label.toLowerCase()}`} onClick={() => onStep(1)}><Icon name="add" size={22} /></button>
       </div>
     </div>
@@ -161,11 +167,11 @@ export function LiftChart({ lift, height, goalY, floorY, bottom, children }: { l
   const now = lift.history[lift.history.length - 1].kg
   return (
     <svg viewBox={`0 0 326 ${height}`} width="100%" role="img" aria-label={`${lift.label}, from ${lift.history[0].kg} kg to ${now} kg. The goal is ${lift.target} kg.`}>
-      <defs><linearGradient id="lift" x1="0" x2="0" y1="0" y2="1"><stop stopColor="#ff8a3d" stopOpacity=".35" /><stop offset="1" stopColor="#ff8a3d" stopOpacity="0" /></linearGradient></defs>
-      <path d={`M0 ${goalY}H326`} stroke="#ebebf5" strokeOpacity=".6" strokeWidth="1.5" strokeDasharray="3 4" />
+      <defs><linearGradient id="lift" x1="0" x2="0" y1="0" y2="1"><stop stopColor="#fff" stopOpacity=".38" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient></defs>
+      <path d={`M0 ${goalY}H326`} stroke="var(--label-2)" strokeWidth="1.5" strokeDasharray="3 4" />
       <path d={`${line}L${last[0]} ${bottom}L4 ${bottom}Z`} fill="url(#lift)" />
-      <path d={line} fill="none" stroke="#ff8a3d" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={last[0]} cy={last[1]} r="6" fill="#ff8a3d" stroke="#1c1c1e" strokeWidth="2.5" />
+      <path d={line} fill="none" stroke="#fff" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={last[0]} cy={last[1]} r="6" fill="#fff" stroke="var(--elevated)" strokeWidth="2.5" />
       {children}
     </svg>
   )
@@ -225,6 +231,28 @@ export function PickSheet({ title, options, onPick, onClose }: { title: string; 
         </button>
       ))}</div>
     </Sheet>
+  )
+}
+/** The picture that opens the switch between the trainer's and the client's side. Stands in for accounts. */
+export function RoleSwitch({ role }: { role: Role }) {
+  const [open, setOpen] = useState(false)
+  const navigate = useNavigate()
+  const reset = useStore(s => s.reset)
+  const sides = { trainer: TRAINER, client: useStore(s => s.clients.find(c => c.id === ME)!) }
+  return (
+    <>
+      <Tap label="Switch between trainer and client" onClick={() => setOpen(true)}><Avatar who={sides[role]} /></Tap>
+      {open && (
+        <Sheet title="View the app as" onClose={() => setOpen(false)}>
+          <div role="radiogroup" aria-label="View the app as">{(['trainer', 'client'] as const).map(r => (
+            <button key={r} type="button" role="radio" aria-checked={r === role} className="sheet-row" onClick={() => { setOpen(false); if (r !== role) navigate('/' + r) }}>
+              <Avatar who={sides[r]} /><TwoLines title={r === 'trainer' ? 'Trainer' : 'Client'} detail={sides[r].name} /><span className="radio">{r === role && <Icon name="check" size={18} />}</span>
+            </button>
+          ))}</div>
+          <button type="button" className="sub c2" style={{ padding: 12, textAlign: 'center' }} onClick={() => { reset(); setOpen(false); toast('Sample data restored') }}>Restore sample data</button>
+        </Sheet>
+      )}
+    </>
   )
 }
 /** One or two text fields and a button. */

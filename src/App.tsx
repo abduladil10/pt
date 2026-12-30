@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { HashRouter, Route, Routes, useLocation } from 'react-router'
-import bench from './assets/img/dumbbells-bench.webp'
+import runner from './assets/img/hero-client-today.webp'
 import { Booking } from './Booking'
 import { Chat } from './Chat'
 import { CheckIn, Progress } from './client/Progress'
@@ -14,7 +14,7 @@ import { Payments } from './trainer/Payments'
 import { ExercisePicker, PlanDayEditor, Plans, PlanWeek } from './trainer/Plans'
 import { Profile } from './trainer/Profile'
 import { Schedule } from './trainer/Schedule'
-import { Avatar, Backdrop, Button, Icon, Tap, Toast, toast, TwoLines } from './ui'
+import { Avatar, Button, Icon, Photo, Tap, Toast, toast, TwoLines } from './ui'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -28,7 +28,7 @@ function Welcome() {
   const reset = useStore(s => s.reset)
   return (
     <main className="screen" style={{ minHeight: '100dvh', justifyContent: 'flex-end', paddingBottom: 40, gap: 12 }}>
-      <Backdrop photo={bench} height={560} />
+      <Photo src={runner} />
       <h1 className="xl" style={{ position: 'relative' }}>Gym PT</h1>
       <p className="c2" style={{ position: 'relative', marginBottom: 12 }}>Open the app as the trainer or as a client. Both sides share the same sample data.</p>
       {[{ to: '/trainer', who: TRAINER, detail: 'Trainer' }, { to: '/client', who: me, detail: 'Client' }].map(o => (

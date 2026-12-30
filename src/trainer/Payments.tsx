@@ -15,11 +15,11 @@ export function Payments() {
   return (
     <main className="screen" style={{ gap: 26, paddingBottom: 60 }}>
       <header className="nav"><Back to="/trainer" /><h1 className="head">Payments</h1><IconButton icon="add" label="Record a payment" onClick={() => setSheet('who')} /></header>
-      <div className="stack" style={{ gap: 2 }}><p className="c2">{receivedLabel}</p><p className="xl">{money(receivedIn(payments, TODAY))}</p></div>
+      <div className="stack" style={{ gap: 2 }}><p className="c2">{receivedLabel}</p><p className="num-xl">{money(receivedIn(payments, TODAY))}</p></div>
       {debts.map(d => {
         const c = clients.find(x => x.id === d.clientId)!
         return (
-          <div key={d.clientId} className="card row" style={{ flexDirection: 'row', gap: 12, padding: '14px 16px', background: 'var(--warn-tint)' }}>
+          <div key={d.clientId} className="card warn row" style={{ flexDirection: 'row', gap: 12, padding: '14px 16px' }}>
             <Avatar who={c} /><TwoLines title={`${firstName(c.name)} owes ${money(d.amount)}`} detail={`Due ${longDate(d.due)}`} detailClass="sub cw" />
             <Button small kind="neutral" disabled={d.reminded} onClick={() => { remind(d.clientId); toast(`Reminder sent to ${firstName(c.name)}`) }}>{d.reminded ? 'Reminded' : 'Remind'}</Button>
           </div>

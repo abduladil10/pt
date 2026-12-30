@@ -50,7 +50,7 @@ export function Chat({ role }: { role: Role }) {
             {m.clip && <Clip {...m.clip} />}
             {m.text && <p>{m.text}</p>}
             {m.exercise && (
-              <Tap to={`/${role}/exercise/${m.exercise}`} className="row" style={{ gap: 10, padding: '6px 14px 6px 6px', borderRadius: 14, background: m.from === role ? 'var(--on-accent)' : '#000', color: '#fff' }}>
+              <Tap to={`/${role}/exercise/${m.exercise}`} className="row" style={{ gap: 10, padding: '6px 14px 6px 6px', borderRadius: 14, background: m.from === role ? 'var(--on-accent)' : 'var(--bg)', color: '#fff' }}>
                 <Demo exercise={m.exercise} size={64} radius={10} hold={3} />
                 <span><span className="sub-b" style={{ display: 'block' }}>{EXERCISES[m.exercise].name}</span><span className="foot c2" style={{ display: 'block' }}>See how to</span></span>
               </Tap>

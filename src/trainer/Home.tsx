@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import rack from '../assets/img/dumbbell-rack.webp'
-import { TRAINER } from '../data'
+import row from '../assets/img/hero-trainer-today.webp'
 import { longDate, NOW, relativeDay, TODAY, toMinutes, weekday, weekdayIndex } from '../dates'
 import { firstName, planLine } from '../logic'
 import { useStore } from '../store'
-import { Avatar, Backdrop, Button, ClientSheet, FormSheet, Icon, IconButton, Lines, SearchBox, Section, TabBar, Tap, TextAction, TwoLines } from '../ui'
+import { Avatar, Button, ClientSheet, FormSheet, Icon, IconButton, Lines, Photo, RoleSwitch, SearchBox, Section, TabBar, Tap, TextAction, TwoLines } from '../ui'
 
 export function Today() {
   const { clients, plans, sessions, week, notices, setSessionStatus } = useStore()
@@ -23,17 +22,17 @@ export function Today() {
 
   return (
     <main className="screen" style={{ gap: 28 }}>
-      <Backdrop photo={rack} height={560} dim={0.15} />
+      <Photo src={row} />
       <header className="nav" style={{ position: 'relative', paddingBottom: 150, alignItems: 'center' }}>
-        <div><p className="sub-b c2">{weekday(TODAY)} {longDate(TODAY)}</p><h1 className="large">Today</h1></div>
+        <div><p className="sub-b on-photo">{weekday(TODAY)} {longDate(TODAY)}</p><h1 className="large">Today</h1></div>
         <div className="row" style={{ gap: 10 }}>
           <IconButton icon="notifications" label="Notifications" to="/trainer/notifications">{notices.some(n => n.date === TODAY) && <b className="dot" />}</IconButton>
-          <Tap to="/" label="Switch between trainer and client"><Avatar who={TRAINER} /></Tap>
+          <RoleSwitch role="trainer" />
         </div>
       </header>
 
       {next && who ? (
-        <section className="glass stack" style={{ borderRadius: 32, padding: 20, gap: 16, background: '#2121249e' }} aria-label="Next session">
+        <section className="card feature" style={{ padding: 20, gap: 16 }} aria-label="Next session">
           <Tap to={`/trainer/clients/${who.id}`} className="row" style={{ gap: 14 }}>
             <Avatar who={who} size={56} />
             <span className="stack grow" style={{ gap: 2 }}>
@@ -145,8 +144,8 @@ export function Clients() {
                 {plan && c.planned > 0 && (
                   <span className="stack center" style={{ gap: 4 }}>
                     <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden>
-                      <circle cx="18" cy="18" r="16.2" fill="none" stroke="#3a3a3c" strokeWidth="3.6" />
-                      <circle cx="18" cy="18" r="16.2" fill="none" stroke="#ff8a3d" strokeWidth="3.6" pathLength="100" strokeDasharray={`${percent} 100`} transform="rotate(-90 18 18)" />
+                      <circle cx="18" cy="18" r="16.2" fill="none" stroke="var(--control)" strokeWidth="3.6" />
+                      <circle cx="18" cy="18" r="16.2" fill="none" stroke="var(--accent)" strokeWidth="3.6" pathLength="100" strokeDasharray={`${percent} 100`} transform="rotate(-90 18 18)" />
                     </svg>
                     <span className="cap c2">{percent}%</span>
                   </span>
